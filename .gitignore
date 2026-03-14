@@ -1,0 +1,13 @@
+.kube/
+.minikube/
+
+backups/
+*.tar.gz
+
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+*.secret.yaml
