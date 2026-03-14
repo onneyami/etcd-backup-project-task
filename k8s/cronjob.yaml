@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etcd-backup
+  namespace: default
+spec:
+  schedule: "0 2 * * *" 
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          nodeSelector:
+            kubernetes.io/hostname: kind-control-plane  
+          hostNetwork: true  
+          restartPolicy: OnFailure
+          volumes:
+          - name: etcd-certs
+            hostPath:
+              path: /etc/kubernetes/pki/etcd
+              type: Directory
+          - name: backup-storage
+            persistentVolumeClaim:
+              claimName: etcd-backup-pvc
+          containers:
+          - name: backup
+            image: etcd-backup:latest  
+            env:
+            - name: ETCD_ENDPOINT
+              value: "https://127.0.0.1:2379"
+            - name: BACKUP_DIR
+              value: /backup
+            volumeMounts:
+            - name: etcd-certs
+              mountPath: /etc/kubernetes/pki/etcd
+              readOnly: true
+            - name: backup-storage
+              mountPath: /backup
